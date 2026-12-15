@@ -1,6 +1,6 @@
 # AI共通仕様 / GitHub / AISPEC セット README
 
-- Updated: 2026-11-25
+- Updated: 2026-12-15
 - Scope: AI/人間がGitHub repository上で仕様を読み、作業し、commit/CIまで安全に進めるための共通仕様セット
 - Legacy Library locator (existing binding only): `/AI共通仕様_GitHub_AISPEC/`
 
@@ -45,7 +45,7 @@ session開始時は次の順で必要moduleを決める。
 3. Common SAHOUをbaselineとしてProject Localのexplicit overlayを適用し、Effective SAHOUを構成する。Project LocalがN/AならCommon SAHOUをそのままEffective SAHOUとする。
 4. 以後のrouting / Adapter / folder-path / authority解決はEffective SAHOUに従う。
 5. projectの current spec / Open Issue / taskを確認する。
-6. task triggerに一致するmoduleだけを選択する。
+6. 必読moduleとして `specs/core/WHEN_IN_DOUBT_v1.0.md` を毎回loadする。通常案件を含み、Researchの選択や迷いの発生を待たない。その他はtask triggerに一致するmoduleだけを選択する。
 7. 選択moduleが他moduleをdependencyとして要求する場合、そのclosureだけ追加loadする。
 8. 作業中に新しいtriggerが発生した時だけmoduleを追加する。
 9. exact-SHA cacheやProject Localが多数fileを保持していても、全体をcontextへ展開しない。
@@ -54,6 +54,7 @@ session開始時は次の順で必要moduleを決める。
 
 | Trigger | Load |
 |---|---|
+| すべての案件の開始・再開（必読） | `specs/core/WHEN_IN_DOUBT_v1.0.md` |
 | GitHub repositoryで作業する | `GITHUB_AI作業運用共通仕様_v1.19.md` |
 | AISPECの意味変更・closure・RULE_IDを扱う | AISPEC v1.2 + GitHub運用 |
 | Project Localを使用する | `SAHOU_PROJECT_LOCAL_AISPEC_v1.1.md` + Project Local index |
@@ -92,6 +93,7 @@ Task Staging Storeでは先にvalid certified Project Local Adapterを確認し�
 
 | FILE | ROLE | AUTHORITY | 主な対象 |
 |---|---|---|---|
+| `core/WHEN_IN_DOUBT_v1.0.md` | 迷ったときの共通作法 | 停滞・迷いの検知と対処 | 名前と実体の照合 / 周辺検索 |
 | `AISPEC_AI仕様記述共通仕様_v1.2.md` | 仕様記述・解釈の共通形式 | 仕様の意味構造 | RULE_ID / TYPE / MEANING / SCOPE / TARGET / CLOSURE / ORDER / DEPENDS_ON / SOURCE / DECISION_REF 等 |
 | `AI開発基盤抽象化共通仕様_v1.2.md` | product非依存platform role | logical capability model | Persistent Store / Task Staging Store / Repository / Tracker / Runner / Adapter role |
 | `TASK_STAGING_STORE_AISPEC_v1.2.md` | unattended task staging | certified staging優先 + environment default fallback + Adapter生成・scheduled acceptance・certification | route selection / default fallback / runtime eligibility / Test Task / cross-run persistence / invalidation / fail-closed |
@@ -230,6 +232,7 @@ Bootstrapは最低限次を明示する。
 
 ```text
 Required SAHOU modules:
+- specs/core/WHEN_IN_DOUBT_v1.0.md
 - specs/github/GITHUB_AI作業運用共通仕様_v1.19.md
 
 Conditional modules:
@@ -256,6 +259,8 @@ Conditional modules:
 ```text
 specs/
 ├── README_共通仕様セット.md
+├── core/
+│   └── WHEN_IN_DOUBT_v1.0.md
 ├── aispec/
 │   └── AISPEC_AI仕様記述共通仕様_v1.2.md
 ├── github/

@@ -46,6 +46,7 @@ Task Staging Storeへの保存はcanonical ingestionではありません。stag
 ## 構成
 
 ### Core
+- [When in Doubt — 迷ったときの作法 v1.0](specs/core/WHEN_IN_DOUBT_v1.0.md)（全案件のBootstrapで必読）
 - [AISPEC v1.2](specs/aispec/AISPEC_AI仕様記述共通仕様_v1.2.md)
 - [Continuous Conversation Distillation shard](specs/aispec/AISPEC_AI仕様記述共通仕様_v1.2_SHARD_CONTINUOUS_DISTILLATION.md)
 - [AI開発基盤抽象化 共通仕様 v1.2](specs/platform/AI開発基盤抽象化共通仕様_v1.2.md)
@@ -111,6 +112,7 @@ PROJECT_BOOTSTRAP
   -> Common + explicit Project Local overlayでEffective SAHOUを構成
   -> 以後のrouting / Adapter / folder-path / authority解決はEffective SAHOUを使用
   -> project固有spec / Current State / Open Work Itemを確認
+  -> 共通必読module（When in Doubt）をload
   -> taskに必要なSAHOU moduleを選ぶ
   -> selected module + dependency closureだけcontextへload
   -> 開発開始
