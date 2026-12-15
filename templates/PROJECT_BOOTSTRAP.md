@@ -22,7 +22,7 @@
 6. Common SAHOUへProject Localのexplicit overlayを適用し、このprojectのEffective SAHOUを構成する。Project LocalがN/Aなら Common SAHOU をそのままEffective SAHOUとする。
 7. 以後のrouting、Adapter解決、folder/path解決、authority解決はEffective SAHOUに従う。
 8. project固有authority、Current State、Open Work Item、actual taskを確認する。
-9. Required SAHOU modulesをloadする。
+9. すべての案件で共通必読module `specs/core/WHEN_IN_DOUBT_v1.0.md` と Required SAHOU modulesをloadする。
 10. task triggerに一致するConditional modulesだけをloadする。
 11. selected moduleの明示dependency closureだけを追加loadする。
 12. cache snapshot全体やProject Local全体をconversation contextへ展開しない。
@@ -47,6 +47,10 @@ Commonはbaselineであり、Project Localのexplicit override / mapping / exten
 durable outputを持つscheduled / unattended production taskでは、まずvalid certification付きTask Staging Adapterを確認し、存在すればそれを優先する。存在しない / expired / invalid / REVALIDATEでも、それだけを理由にtaskを停止しない。product/environment Adapterがdefault noncanonical fallbackを定義し、current runtimeでwrite可能ならその経路へ `DEFAULT_FALLBACK_SAVED` として退避する。fallbackも利用できない場合は他のeligible noncanonical候補を探索し、canonical authorityへ自動fallbackしない。separate scheduled Test Taskによるacceptanceとcertificationは別途進め、READY後の実行からcertified Adapterを優先する。
 
 ## SAHOU modules
+
+### Required for all work
+
+- `specs/core/WHEN_IN_DOUBT_v1.0.md`
 
 ### Required for GitHub work
 
