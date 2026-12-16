@@ -50,6 +50,14 @@ session開始時は次の順で必要moduleを決める。
 8. 作業中に新しいtriggerが発生した時だけmoduleを追加する。
 9. exact-SHA cacheやProject Localが多数fileを保持していても、全体をcontextへ展開しない。
 
+### 2.0 個別作法の起動入口（必読）
+
+独立した個別作法（project / domain / tool固有の作法集合）を適用する場合、初回のstartup時に適用が判明したものも、作業途中で新たに適用が判明したものも、個別規則の検索・解釈・実行に先立ち、その作法の正本 `PROJECT_BOOTSTRAP` を必ずloadする。個別作法の入口が別名で明示されている場合は、その正本入口を使用する。exact revision pinがある場合は維持する。
+
+個別作法のBootstrapは、適用条件、必読規則、検索対象となる仕様集合、依存作法、必要な検証・記録要件を直接または明示参照により解決できる固定入口とする。Bootstrapが指定する必読規則をloadし、その他の規則はtaskに必要なSEARCH + specification closureにより取得する。依存する個別作法にも同じ入口規則を適用する。適用外の個別作法や全規則の一律読込を要求しない。
+
+入口の所在・正本・取得可否が未確認の場合はその状態を明示し、未確認の規則を推測で適用しない。影響する処理を保留し、独立して実行可能な作業と区別する。本規則は既存の共通必読module、共通routing tableによるmodule読込、Project Local overlayを省略する根拠にはならない。
+
 ### 2.1 Routing table
 
 | Trigger | Load |

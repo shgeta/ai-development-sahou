@@ -114,6 +114,7 @@ PROJECT_BOOTSTRAP
   -> project固有spec / Current State / Open Work Itemを確認
   -> 共通必読module（When in Doubt）をload
   -> taskに必要なSAHOU moduleを選ぶ
+  -> 個別作法を適用する場合はそのBootstrap + 指定必読規則をload（routing index §2.0）
   -> selected module + dependency closureだけcontextへload
   -> 開発開始
 ```

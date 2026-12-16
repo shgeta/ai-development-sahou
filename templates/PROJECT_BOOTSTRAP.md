@@ -24,7 +24,7 @@
 8. project固有authority、Current State、Open Work Item、actual taskを確認する。
 9. すべての案件で共通必読module `specs/core/WHEN_IN_DOUBT_v1.0.md` と Required SAHOU modulesをloadする。
 10. task triggerに一致するConditional modulesだけをloadする。
-11. selected moduleの明示dependency closureだけを追加loadする。
+11. 個別作法を適用する場合は、初期適用・途中適用ともにrouting index §2.0に従い、正本Bootstrapと指定必読規則を先にloadする。その後、selected moduleの明示dependency closureだけを追加loadする。
 12. cache snapshot全体やProject Local全体をconversation contextへ展開しない。
 13. 作業中に新しいtriggerが発生した時だけ追加moduleをloadする。
 14. `SAHOU_FULL.md` 等の派生full bundleをauthorityとして使用しない。
