@@ -15,7 +15,7 @@
 ### Startup rule
 
 1. `shgeta/ai-development-sahou` のtarget refからexact commit SHAを確認する。
-2. shared cacheの同一SHA snapshotをresolveし、integrityを確認する。miss時だけexact repository snapshotを取得・更新する。
+2. shared cacheの同一SHA snapshotをresolveし、integrityを確認する。miss時だけexact repository snapshotを取得・更新する。 取得不能時はrouting index §2.0aおよび対応Adapterに従い代替経路を解決し、部分取得と完全取得を区別する。
 3. routing indexを読み、Common SAHOUをbaselineとして必要moduleを特定する。
 4. このBootstrapからProject Localの有無とcurrent locationをresolveする。
 5. Project Localが存在する場合は、index / applicable explicit override / mapping / extension / required Adapter referenceだけを読む。
