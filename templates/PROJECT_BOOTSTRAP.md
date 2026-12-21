@@ -7,6 +7,7 @@
 - Repository: `shgeta/ai-development-sahou`
 - Ref: `main`
 - Load mode: `routed`
+- Acquisition entrypoint: `README.md` の Repository snapshot 起動手順（Adapter 読込前）
 - Routing index: `specs/README_共通仕様セット.md`
 - Cache mode: `shared exact-SHA snapshot`
 - Shared cache role: read optimization only
@@ -14,34 +15,35 @@
 
 ### Repository snapshot の起動手順（Adapter 読込前）
 
-この節は共通 SAHOU README の起動手順を持ち運ぶための要約であり、独立した取得仕様ではない。共通仕様の revision が解決できた後は当該 revision の規則を使用する。
+この節は共通 SAHOU README の起動手順を持ち運ぶための要約であり、独立した取得仕様ではない。作法取得を開始する前にこの要約を読み、取得に必要な規則を適用する。要約だけで取得経路を解決できない場合は対象 exact revision の README の起動手順を先に読む。共通仕様の revision が解決できた後は当該 revision の規則を使用する。
 
-対象 repository と ref（明示 pin を含む）を確認し、exact commit SHA / Git tree SHA を解決する。次を上から適用し、成功した完全取得経路で止める。
+対象 repository と ref（明示 pin を含む）を確認し、exact commit SHA / Git tree SHA を解決する。現在の実行環境で適格な完全取得経路を次の順で試み、成功した経路で完全取得の探索を終了する。
 
 1. 同一 repository / commit の検証済み snapshot があれば再利用する。
 2. 既存の認可済み Actions artifact を検索する。GitHub API の `GET /repos/{owner}/{repo}/actions/artifacts`（ページ送りも確認）または同等の一覧操作で、対象 SHA の snapshot を探す。未失効で対象 repository・revision に一致する artifact の ID を選び、`download_workflow_artifact(repo_full_name, artifact_id)` 相当の ZIP 一括取得操作で回収する。返された file reference を現在の実行環境で読み込み、展開・検証する。共通 SAHOU 自身では `sahou-exact-snapshot-{commit SHA}` が既存 workflow の artifact 名である。
 3. 既存 snapshot を取得・検証できなければ、認可された Git clone / archive で対象 exact commit を直接取得する。
 4. 直接取得不能なら、対象 repository が定義した認可済み snapshot workflow を対象 revision で起動し、完了後に 2 の回収を行う。起動機能がなければ既存の snapshot-request 経路を確認する。利用できない workflow や request 経路を推測で作成・実行しない。書込みを伴う操作は別途適用される認可・作業規則に従う。
-5. 一括取得が不可能な場合だけ exact-ref 部分取得と SEARCH + closure に移る。失敗した同一条件を反復しない。
+5. 適格な一括取得経路で取得・検証できない場合は、同じ exact revision の routing index と必要作法を個別取得し、SEARCH + closure に移る。失敗した同一条件を反復しない。
 
 ZIP の取得成功だけでは完了ではない。repository identity、対象 commit/tree、archive/manifest のハッシュ、展開後の全 tracked file と tree manifest・file hashes の対応を検証する。安全に展開できない archive、欠損、revision 不一致、未取得の範囲は完全取得と認定しない。file reference を実際に読み取れない環境も未取得とする。認可・機密境界を維持し、署名付き URL や認証情報を記録しない。詳細は routing index §2.0a と GitHub Adapter に従う。全 snapshot を会話 context へ展開せず必要作法だけを load する。
 
 ### Startup rule
 
 1. `shgeta/ai-development-sahou` のtarget refからexact commit SHAを確認する。
-2. 上記のRepository snapshot起動手順に従い、shared cacheの同一SHA snapshotをresolveし、integrityを確認する。miss時だけexact repository snapshotを取得・更新する。
-3. routing indexを読み、Common SAHOUをbaselineとして必要moduleを特定する。
+2. 上記のRepository snapshot起動手順に従い、同一SHAの検証済みsnapshotを再利用し、miss時は適格な一括取得経路を試す。一括取得が成立しなければ同じSHAの部分取得へ進む。
+3. どちらの経路でもrouting indexと共通必読module `specs/core/WHEN_IN_DOUBT_v1.0.md` を読み、Common SAHOUをbaselineとする。
 4. このBootstrapからProject Localの有無とcurrent locationをresolveする。
-5. Project Localが存在する場合は、index / applicable explicit override / mapping / extension / required Adapter referenceだけを読む。
+5. Project Localが存在する場合は、適用するProject Local仕様を先にloadし、index / applicable explicit override / mapping / extension / required Adapter referenceを読む。
 6. Common SAHOUへProject Localのexplicit overlayを適用し、このprojectのEffective SAHOUを構成する。Project LocalがN/Aなら Common SAHOU をそのままEffective SAHOUとする。
 7. 以後のrouting、Adapter解決、folder/path解決、authority解決はEffective SAHOUに従う。
-8. project固有authority、Current State、Open Work Item、actual taskを確認する。
-9. すべての案件で共通必読module `specs/core/WHEN_IN_DOUBT_v1.0.md` と Required SAHOU modulesをloadする。
+8. 調査・取得等に必要な適用作法を先に確認してloadし、project固有authority、Current State、Open Work Item、actual taskを確認する。
+9. 共通及びprojectの Required SAHOU modulesをloadする。既に同じrevisionの規則をload済みなら重複読込は不要。
 10. task triggerに一致するConditional modulesだけをloadする。
 11. 個別作法を適用する場合は、初期適用・途中適用ともにrouting index §2.0に従い、正本Bootstrapと指定必読規則を先にloadする。その後、selected moduleの明示dependency closureだけを追加loadする。
 12. cache snapshot全体やProject Local全体をconversation contextへ展開しない。
-13. 作業中に新しいtriggerが発生した時だけ追加moduleをloadする。
-14. `SAHOU_FULL.md` 等の派生full bundleをauthorityとして使用しない。
+13. routing index §2の読込完了条件を確認する。一括取得の成否にかかわらず、必要作法を確定し実際にloadした範囲の作業を開始する。未解決・未読込の作法に依存する操作は保留する。
+14. 作業中に新しいtriggerが発生した時は追加作法をloadし、影響する操作の開始前に再判定する。
+15. `SAHOU_FULL.md` 等の派生full bundleをauthorityとして使用しない。
 
 ## SAHOU Project Local
 

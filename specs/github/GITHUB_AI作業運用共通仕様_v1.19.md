@@ -883,7 +883,7 @@ Acceptance criteriaを満たしたIssueはCloseする。
 
 原則として以下を確認してから実装を開始する。
 
-0. PROJECT BOOTSTRAPが共通SAHOU authorityを参照する場合、SAHOU current refのexact SHAを確認する。shared exact-SHA repository snapshotのintegrityを確認し、`specs/README_共通仕様セット.md` をrouting indexとして、GitHub運用specとtaskに必要なmodule / dependency closureだけをconversation contextへloadする。cache snapshot全体をcontextへ展開しない。SHAが変わっている場合のみshared cacheを再取得・更新し、派生 `SAHOU_FULL.md` 等は作らない。
+0. PROJECT BOOTSTRAPが共通SAHOU authorityを参照する場合、[共通READMEの起動手順](../../README.md#repository-snapshot-の起動手順adapter-読込前) と [routing index §2](../README_共通仕様セット.md#2-routed-loading) に従う。対象exact SHAの検証済みsnapshotを再利用し、取得不能ならexact-ref部分取得へ進む。どちらの経路でもGitHub運用specを含む必要作法とdependency closureの採用・展開・読込完了判定を行い、適用操作に必要な作法の読込前にはその操作を開始しない。cache snapshot全体をcontextへ展開せず、派生 `SAHOU_FULL.md` 等は作らない。
 1. repositoryを特定し、関連するOpen Issueを確認する
 2. PROJECT BOOTSTRAPからPersistent Project StoreのCurrent Stateへ到達できる場合、active Issue / active branch inventory / merge orderを確認する
 3. `MERGE_READY` または期限到達branchがあれば、新しいbranch作成前にBranch Drain Gateを適用する

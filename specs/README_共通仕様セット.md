@@ -1,6 +1,6 @@
 # AI共通仕様 / GitHub / AISPEC セット README
 
-- Updated: 2026-12-15
+- Updated: 2026-12-21
 - Scope: AI/人間がGitHub repository上で仕様を読み、作業し、commit/CIまで安全に進めるための共通仕様セット
 - Legacy Library locator (existing binding only): `/AI共通仕様_GitHub_AISPEC/`
 
@@ -38,21 +38,27 @@ AISPECは単一fileを正本とする文書ではなく、SEARCH + specification
 
 SAHOUは原則として**全fileを毎回loadしない**。
 
-session開始時は次の順で必要moduleを決める。
+session開始時は [共通READMEの起動手順](../README.md#repository-snapshot-の起動手順adapter-読込前) に従って取得作法を解決・適用する。一括取得経路とexact-ref部分取得経路は、以降の同じ採用・展開手順に合流する。
 
 1. `specs/README_共通仕様セット.md` をrouting indexとして読む。
-2. projectの `PROJECT_BOOTSTRAP` からProject Localの有無とcurrent locationをresolveし、存在する場合はindex / applicable explicit override / mapping / extension / required Adapter referenceだけを読む。
-3. Common SAHOUをbaselineとしてProject Localのexplicit overlayを適用し、Effective SAHOUを構成する。Project LocalがN/AならCommon SAHOUをそのままEffective SAHOUとする。
-4. 以後のrouting / Adapter / folder-path / authority解決はEffective SAHOUに従う。
+2. 必読moduleとして `specs/core/WHEN_IN_DOUBT_v1.0.md` を毎回loadする。通常案件を含み、Researchの選択や迷いの発生を待たない。
+3. projectの `PROJECT_BOOTSTRAP` からProject Localの有無とcurrent locationをresolveし、存在する場合は適用するProject Local仕様を先にloadし、index / applicable explicit override / mapping / extension / required Adapter referenceを読む。Common SAHOUをbaselineとしてProject Localのexplicit overlayを適用し、Effective SAHOUを構成する。Project LocalがN/AならCommon SAHOUをそのままEffective SAHOUとする。
+4. 以後のrouting / Adapter / folder-path / authority解決はEffective SAHOUに従う。操作に必要な作法はその操作前にloadする。
 5. projectの current spec / Open Issue / taskを確認する。
-6. 必読moduleとして `specs/core/WHEN_IN_DOUBT_v1.0.md` を毎回loadする。通常案件を含み、Researchの選択や迷いの発生を待たない。その他はtask triggerに一致するmoduleだけを選択する。
-7. 選択moduleが他moduleをdependencyとして要求する場合、そのclosureだけ追加loadする。
-8. 作業中に新しいtriggerが発生した時だけmoduleを追加する。
+6. 共通必読・project必読・task triggerに一致するmoduleを選択しloadする。個別作法は§2.0の入口と指定必読規則をloadする。選択moduleが他moduleをdependencyとして要求する場合、そのclosureだけ追加loadする。
+7. 以下の読込完了条件を確認し、完了した範囲の作業を開始する。
+8. 作業中に新しいtriggerが発生した場合は、その操作に必要な規則の採用・展開と読込完了判定を追加で行う。
 9. exact-SHA cacheやProject Localが多数fileを保持していても、全体をcontextへ展開しない。
+
+**読込完了条件（対象作業ごと）**
+
+- 対象作業に適用する正本・revision、共通・project / individual必読規則、適用trigger、explicit dependency closureが解決され、必要な規則を実際にloadしている。適用判断に必要な入口や規則集合が未解決のまま完了とはしない。
+- 一括取得済み、ZIP / file reference受領済み、file一覧取得済みであることは、作法をloadしたことの代替にならない。一括取得できなくても、適用する必要作法が同じ正本・revisionから取得されload済みなら、読込は完了できる。
+- 未取得・未読込・適用未解決の作法と、その作法に依存して保留する操作を明示する。全体snapshotの有無だけで可否を判定せず、必要作法を読込済みの独立した作業は進めてよい。
 
 ### 2.0a Repository取得経路の解決（必読）
 
-開始・再開時、既存Bootstrapを含め、対象repositoryのexact revisionと現在の取得能力を確認する。検証済み同一revision snapshot（既存Actions artifactの一覧・ZIP一括回収を含む）、直接取得、認可済みremote snapshot生成・回収、exact-ref部分取得とSEARCH + closureの順で適格な経路を解決する。Common SAHOU自身の取得時には、Adapterの事前読込を要しない [READMEの起動手順](../README.md#repository-snapshot-の起動手順adapter-読込前) を使用する。具体的なGitHub経路は [GitHub Adapter](../adapters/github/GITHUB_ADAPTER_共通仕様_v1.0.md) を参照する。条件が変わらない失敗経路を反復しない。部分取得は完全取得と区別し、不足する根拠に依存する操作だけを保留する。権限・integrity・明示pinを緩和しない。
+開始・再開時、既存Bootstrapを含め、対象repositoryのexact revisionと現在の取得能力を確認する。検証済み同一revision snapshot（既存Actions artifactの一覧・ZIP一括回収を含む）、直接取得、認可済みremote snapshot生成・回収、exact-ref部分取得とSEARCH + closureの順で適格な経路を解決する。Common SAHOU自身の取得時には、Adapterの事前読込を要しない [READMEの起動手順](../README.md#repository-snapshot-の起動手順adapter-読込前) を使用する。具体的なGitHub経路は [GitHub Adapter](../adapters/github/GITHUB_ADAPTER_共通仕様_v1.0.md) を参照する。条件が変わらない失敗経路を反復しない。部分取得は完全取得と区別し、上記の採用・展開手順へ合流する。不足する根拠に依存する操作だけを保留する。権限・integrity・明示pinを緩和しない。
 
 ### 2.0 個別作法の起動入口（必読）
 

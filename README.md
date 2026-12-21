@@ -103,35 +103,42 @@ scheduled / unattended task用のwrite destinationは固定製品名で決めま
 
 ### Repository snapshot の起動手順（Adapter 読込前）
 
-対象 repository と ref（明示 pin を含む）を確認し、exact commit SHA / Git tree SHA を解決する。次を上から適用し、成功した完全取得経路で止める。
+作業開始の目的は、対象作業に必要な作法を採用し、実際に読み込んで適用できる状態にすることである。一括取得はそのための取得手段であり、作業開始の必須条件ではない。
+
+まず PROJECT_BOOTSTRAP を読み、対象 repository / ref（明示 pin を含む）から exact commit SHA / Git tree SHA を解決する。作法の取得に必要な規則（正本、revision、取得・検証・fallback）を解決して適用する。Bootstrap 自体に十分な取得規則があれば利用し、不足する場合は対象 exact revision のこの README の起動手順を先に読む。Bootstrap の分量を最小化すること自体を目的としない。取得規則をまだ取得できていないことを理由に、Adapter の事前読込や全文 snapshot の取得を循環的に要求しない。
+
+現在の実行環境で適格な完全取得経路を次の順で試み、成功した経路で完全取得の探索を終了する。
 
 1. 同一 repository / commit の検証済み snapshot があれば再利用する。
 2. 既存の認可済み Actions artifact を検索する。GitHub API の `GET /repos/{owner}/{repo}/actions/artifacts`（ページ送りも確認）または同等の一覧操作で、対象 SHA の snapshot を探す。未失効で対象 repository・revision に一致する artifact の ID を選び、`download_workflow_artifact(repo_full_name, artifact_id)` 相当の ZIP 一括取得操作で回収する。返された file reference を現在の実行環境で読み込み、展開・検証する。共通 SAHOU 自身では `sahou-exact-snapshot-{commit SHA}` が既存 workflow の artifact 名である。
 3. 既存 snapshot を取得・検証できなければ、認可された Git clone / archive で対象 exact commit を直接取得する。
 4. 直接取得不能なら、対象 repository が定義した認可済み snapshot workflow を対象 revision で起動し、完了後に 2 の回収を行う。起動機能がなければ既存の snapshot-request 経路を確認する。利用できない workflow や request 経路を推測で作成・実行しない。書込みを伴う操作は別途適用される認可・作業規則に従う。
-5. 一括取得が不可能な場合だけ exact-ref 部分取得と SEARCH + closure に移る。失敗した同一条件を反復しない。
+5. 適格な一括取得経路で取得・検証できない場合は、同じ exact revision の routing index と必要作法を個別取得し、SEARCH + closure に移る。取得不能な経路や同一条件で失敗した経路を反復しない。同じ revision の取得・検証済みfileは再取得しなくてよい。
 
 ZIP の取得成功だけでは完了ではない。repository identity、対象 commit/tree、archive/manifest のハッシュ、展開後の全 tracked file と tree manifest・file hashes の対応を検証する。安全に展開できない archive、欠損、revision 不一致、未取得の範囲は完全取得と認定しない。file reference を実際に読み取れない環境も未取得とする。認可・機密境界を維持し、署名付き URL や認証情報を記録しない。詳細は routing index §2.0a と GitHub Adapter に従う。全 snapshot を会話 context へ展開せず必要作法だけを load する。
 
-既存 project も、初回の共通作法取得時は上記を適用する。全体取得の入口が未解決なら、対象 exact commit のこの README だけを先に取得して解決する。個別 Bootstrap の変更や GitHub Adapter の読込を前提としない。
+既存 project の開始・再開にも上記を適用する。入口が未解決なら対象 exact commit のこの README から取得規則を解決する。個別 Bootstrap の変更や GitHub Adapter の事前読込を前提としない。明示 revision pin は維持する。
 
 標準起動:
 
 ```text
 PROJECT_BOOTSTRAP
-  -> SAHOU main exact SHA確認
-  -> shared exact-SHA snapshotをresolve / integrity確認
-  -> routing indexを読む
+  -> 正本・revision・取得作法を解決し、取得作法を適用
+  -> 一括取得を試行（検証済み同一revision snapshotの再利用を含む）
+     -> 成功: snapshotから必要作法を読む
+     -> 不成立: exact-ref部分取得で必要作法を読む
+  -> いずれも同じrouting indexへ
+  -> 共通必読module（When in Doubt）をload
   -> Project Localをresolve
   -> Common + explicit Project Local overlayでEffective SAHOUを構成
-  -> 以後のrouting / Adapter / folder-path / authority解決はEffective SAHOUを使用
-  -> project固有spec / Current State / Open Work Itemを確認
-  -> 共通必読module（When in Doubt）をload
-  -> taskに必要なSAHOU moduleを選ぶ
-  -> 個別作法を適用する場合はそのBootstrap + 指定必読規則をload（routing index §2.0）
-  -> selected module + dependency closureだけcontextへload
-  -> 開発開始
+  -> Effective SAHOUに従い、操作に必要な作法を先にload
+  -> project固有spec / Current State / Open Work Item / actual taskを確認
+  -> taskに必要な作法を選択・load（個別作法のBootstrap・必読規則・依存作法を含む）
+  -> 必要作法の読込完了判定（routing index §2）
+  -> 読込完了した範囲の作業を開始
 ```
+
+一括取得の完了と、必要作法の読込完了は独立に判定する。両経路の採用・展開と読込完了条件は [routing index §2](specs/README_共通仕様セット.md#2-routed-loading) に従う。
 
 shared cacheはSAHOUのauthorityではありません。authorityはGitHub repositoryのref / exact commit / treeです。
 
