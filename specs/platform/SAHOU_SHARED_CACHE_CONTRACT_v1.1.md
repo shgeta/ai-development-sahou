@@ -67,12 +67,9 @@ session開始時:
 1. authority repositoryのtarget refからexact commit SHAを解決する。
 2. shared current metadataを確認する。
 3. exact SHA一致かつintegrity validならcache hitとする。
-4. miss時のみcurrent exact revisionを取得・検証しsnapshotを更新する。
-5. `specs/README_共通仕様セット.md` をrouting indexとして読む。
-6. project Bootstrap / current Work Item / actual taskから必要moduleを決める。
-7. 選択moduleとその明示dependency closureだけをcontextへloadする。
-8. 作業中に新しいtriggerが発生した場合のみ追加moduleをloadする。
-9. snapshot全体をcontextへ展開しない。
+4. miss時のみ対象exact revisionのsnapshot取得・検証を試み、完全性とintegrityが確認できたsnapshotを保存する。取得不能なら [共通READMEの起動手順](../../README.md#repository-snapshot-の起動手順adapter-読込前) に従いexact-ref部分取得へ進み、部分取得を完全snapshotとして保存しない。
+5. cache hit / 新規snapshot / 部分取得のいずれでも [routing index §2](../README_共通仕様セット.md#2-routed-loading) に従い採用・展開・読込完了判定を行う。cache hit自体は読込完了を意味しない。
+6. snapshot全体をcontextへ展開しない。
 
 ## 6. Standard routing examples
 
