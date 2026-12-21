@@ -12,15 +12,6 @@
 - Shared cache role: read optimization only
 - Authority: GitHub repository ref / exact commit / tree
 
-### Startup rule collector（任意、Adapter 読込前）
-
-- Collector: `<repository + ref/pin + path or registered tool identity; N/A if none>`
-- Invocation / export: `<exact command or callable contract>`
-- Runtime / read authorization: `<required runtime, CLI authentication, connector alternatives>`
-- Input / output / completeness: `<scope, result format, revision, missing/review status>`
-
-作法一括取得は repository 全体の ZIP 取得とは別の操作。定義済み collector を先に解決し、repository script なら exact ref から取得して検査し実行する。MCP tool 一覧にスクリプト名がないことを実装不存在と扱わない。認証済み CLI が利用不能でも exported read callbacks があれば認可済み connector に接続する（例: `loadBootstrap({resolve, file, issue, comments})` は ref→SHA・exact-ref file・Issue・全コメントページの読み取りに対応）。取得結果は読了ではなく、必読範囲と revision、未取得・変更検知を照合する。未定義／実行不能時は snapshot 経路または exact-ref 部分取得へ移る。詳細は共通 README の Startup rule collector 節。
-
 ### Repository snapshot の起動手順（Adapter 読込前）
 
 この節は共通 SAHOU README の起動手順を持ち運ぶための要約であり、独立した取得仕様ではない。共通仕様の revision が解決できた後は当該 revision の規則を使用する。
@@ -37,9 +28,8 @@ ZIP の取得成功だけでは完了ではない。repository identity、対象
 
 ### Startup rule
 
-0. 正本Bootstrapにcollectorの記載がある場合は上記の手順で先に取得し、利用可能な取得結果を再利用する。
 1. `shgeta/ai-development-sahou` のtarget refからexact commit SHAを確認する。
-2. 上記のRepository snapshot起動手順に従い、shared cacheの同一SHA snapshotをresolveし、integrityを確認する。miss時だけexact repository snapshotを取得・更新する。collector取得結果が完全snapshotではないことを明示し、必要な取得範囲を照合する。
+2. 上記のRepository snapshot起動手順に従い、shared cacheの同一SHA snapshotをresolveし、integrityを確認する。miss時だけexact repository snapshotを取得・更新する。
 3. routing indexを読み、Common SAHOUをbaselineとして必要moduleを特定する。
 4. このBootstrapからProject Localの有無とcurrent locationをresolveする。
 5. Project Localが存在する場合は、index / applicable explicit override / mapping / extension / required Adapter referenceだけを読む。
