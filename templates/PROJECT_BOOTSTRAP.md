@@ -20,7 +20,7 @@
 
 1. 同一 repository / commit の検証済み snapshot があれば再利用する。
 2. 既存の認可済み Actions artifact を検索する。GitHub API の `GET /repos/{owner}/{repo}/actions/artifacts`（ページ送りも確認）または同等の一覧操作で、対象 SHA の snapshot を探す。未失効で対象 repository・revision に一致する artifact の ID を選び、`download_workflow_artifact(repo_full_name, artifact_id)` 相当の ZIP 一括取得操作で回収する。返された file reference を現在の実行環境で読み込み、展開・検証する。共通 SAHOU 自身では `sahou-exact-snapshot-{commit SHA}` が既存 workflow の artifact 名である。
-3. 既存 snapshot がなければ、認可された Git clone / archive で対象 exact commit を直接取得する。
+3. 既存 snapshot を取得・検証できなければ、認可された Git clone / archive で対象 exact commit を直接取得する。
 4. 直接取得不能なら、対象 repository が定義した認可済み snapshot workflow を対象 revision で起動し、完了後に 2 の回収を行う。起動機能がなければ既存の snapshot-request 経路を確認する。利用できない workflow や request 経路を推測で作成・実行しない。書込みを伴う操作は別途適用される認可・作業規則に従う。
 5. 一括取得が不可能な場合だけ exact-ref 部分取得と SEARCH + closure に移る。失敗した同一条件を反復しない。
 
