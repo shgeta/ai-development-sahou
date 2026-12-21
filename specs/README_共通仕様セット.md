@@ -38,7 +38,7 @@ AISPECは単一fileを正本とする文書ではなく、SEARCH + specification
 
 SAHOUは原則として**全fileを毎回loadしない**。
 
-session開始時は次の順で必要moduleを決める。
+session開始時は次の順で必要moduleを決める。正本 project Bootstrap に startup rule collector が定義されている場合は、共通 README の Startup rule collector 節に従い先に解決・実行し、取得結果を利用する。collector は repository snapshot と別の取得単位であり、読了・適用確定の代替ではない。
 
 1. `specs/README_共通仕様セット.md` をrouting indexとして読む。
 2. projectの `PROJECT_BOOTSTRAP` からProject Localの有無とcurrent locationをresolveし、存在する場合はindex / applicable explicit override / mapping / extension / required Adapter referenceだけを読む。
@@ -52,7 +52,7 @@ session開始時は次の順で必要moduleを決める。
 
 ### 2.0a Repository取得経路の解決（必読）
 
-開始・再開時、既存Bootstrapを含め、対象repositoryのexact revisionと現在の取得能力を確認する。検証済み同一revision snapshot（既存Actions artifactの一覧・ZIP一括回収を含む）、直接取得、認可済みremote snapshot生成・回収、exact-ref部分取得とSEARCH + closureの順で適格な経路を解決する。Common SAHOU自身の取得時には、Adapterの事前読込を要しない [READMEの起動手順](../README.md#repository-snapshot-の起動手順adapter-読込前) を使用する。具体的なGitHub経路は [GitHub Adapter](../adapters/github/GITHUB_ADAPTER_共通仕様_v1.0.md) を参照する。条件が変わらない失敗経路を反復しない。部分取得は完全取得と区別し、不足する根拠に依存する操作だけを保留する。権限・integrity・明示pinを緩和しない。
+開始・再開時、既存Bootstrapを含め、対象repositoryのexact revisionと現在の取得能力を確認する。作法一括取得の collector が明示されている場合は [共通README](../README.md) の startup collector 手順を先に解決し、スクリプトと登録ツールを区別する。以下の経路は repository snapshot の取得であり、collector の呼出しと混同しない。検証済み同一revision snapshot（既存Actions artifactの一覧・ZIP一括回収を含む）、直接取得、認可済みremote snapshot生成・回収、exact-ref部分取得とSEARCH + closureの順で適格な経路を解決する。Common SAHOU自身の取得時には、Adapterの事前読込を要しない [READMEの起動手順](../README.md#repository-snapshot-の起動手順adapter-読込前) を使用する。具体的なGitHub経路は [GitHub Adapter](../adapters/github/GITHUB_ADAPTER_共通仕様_v1.0.md) を参照する。条件が変わらない失敗経路を反復しない。部分取得は完全取得と区別し、不足する根拠に依存する操作だけを保留する。権限・integrity・明示pinを緩和しない。
 
 ### 2.0 個別作法の起動入口（必読）
 
