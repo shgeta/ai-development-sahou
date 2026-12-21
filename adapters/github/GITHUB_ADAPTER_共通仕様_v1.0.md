@@ -26,6 +26,19 @@
 
 GitHubを使用しないprojectでは、同等のlogical roleを持つ別Adapterを使用してよい。
 
+## Startup collector binding (Issue #51)
+
+project Bootstrap が repository script / callable collector を明示する場合、登録された tool identity と repository path を区別する。対象 exact revision の script を取得し、実行条件と公開 export を確認する。GitHub CLI が利用不能でも、read callback を提供する collector は認可された GitHub connector で binding できる。
+
+| Collector read contract (example) | GitHub read mapping |
+|---|---|
+| `resolve(repo, ref)` | branch/tag/commit を exact commit SHA へ解決（slash を含む branch は branch 一覧の正確な name 一致も可） |
+| `file(repo, sha, path)` | exact-ref file fetch / contents API、本文と blob SHA |
+| `issue(repo, number)` | `GET /repos/{owner}/{repo}/issues/{number}` |
+| `comments(repo, number)` | `GET /repos/{owner}/{repo}/issues/{number}/comments`、必要な全ページと件数照合 |
+
+これは利用可能な実装の接続例であり、特定の connector に当該 export 名の action が存在することを意味しない。現在の capability が適格な場合だけ使用し、不可なら共通 README の snapshot / 部分取得へ移る。JSON 等の collector 結果は全 repository snapshot ではない。取得範囲と必読 closure を照合する。
+
 ## Repository retrieval fallback (Issue #49)
 
 対象repository/refをexact commit SHAに解決し、現在のruntimeで利用可能な経路を次の順に確認する。
