@@ -101,6 +101,20 @@ scheduled / unattended task用のwrite destinationは固定製品名で決めま
 
 各projectは、SAHOU全文をproject内へ複製せず、[PROJECT_BOOTSTRAP template](templates/PROJECT_BOOTSTRAP.md) から共通SAHOUを参照します。project / environment固有の差分や生成Adapterが必要な場合は、Bootstrapから `SAHOU Project Local` を解決します。
 
+### Repository snapshot の起動手順（Adapter 読込前）
+
+対象 repository と ref（明示 pin を含む）を確認し、exact commit SHA / Git tree SHA を解決する。次を上から適用し、成功した完全取得経路で止める。
+
+1. 同一 repository / commit の検証済み snapshot があれば再利用する。
+2. 既存の認可済み Actions artifact を検索する。GitHub API の `GET /repos/{owner}/{repo}/actions/artifacts`（ページ送りも確認）または同等の一覧操作で、対象 SHA の snapshot を探す。未失効で対象 repository・revision に一致する artifact の ID を選び、`download_workflow_artifact(repo_full_name, artifact_id)` 相当の ZIP 一括取得操作で回収する。返された file reference を現在の実行環境で読み込み、展開・検証する。共通 SAHOU 自身では `sahou-exact-snapshot-{commit SHA}` が既存 workflow の artifact 名である。
+3. 既存 snapshot を取得・検証できなければ、認可された Git clone / archive で対象 exact commit を直接取得する。
+4. 直接取得不能なら、対象 repository が定義した認可済み snapshot workflow を対象 revision で起動し、完了後に 2 の回収を行う。起動機能がなければ既存の snapshot-request 経路を確認する。利用できない workflow や request 経路を推測で作成・実行しない。書込みを伴う操作は別途適用される認可・作業規則に従う。
+5. 一括取得が不可能な場合だけ exact-ref 部分取得と SEARCH + closure に移る。失敗した同一条件を反復しない。
+
+ZIP の取得成功だけでは完了ではない。repository identity、対象 commit/tree、archive/manifest のハッシュ、展開後の全 tracked file と tree manifest・file hashes の対応を検証する。安全に展開できない archive、欠損、revision 不一致、未取得の範囲は完全取得と認定しない。file reference を実際に読み取れない環境も未取得とする。認可・機密境界を維持し、署名付き URL や認証情報を記録しない。詳細は routing index §2.0a と GitHub Adapter に従う。全 snapshot を会話 context へ展開せず必要作法だけを load する。
+
+既存 project も、初回の共通作法取得時は上記を適用する。全体取得の入口が未解決なら、対象 exact commit のこの README だけを先に取得して解決する。個別 Bootstrap の変更や GitHub Adapter の読込を前提としない。
+
 標準起動:
 
 ```text
