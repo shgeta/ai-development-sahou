@@ -101,16 +101,6 @@ scheduled / unattended task用のwrite destinationは固定製品名で決めま
 
 各projectは、SAHOU全文をproject内へ複製せず、[PROJECT_BOOTSTRAP template](templates/PROJECT_BOOTSTRAP.md) から共通SAHOUを参照します。project / environment固有の差分や生成Adapterが必要な場合は、Bootstrapから `SAHOU Project Local` を解決します。
 
-### Startup rule collector（作法一括取得、Adapter 読込前）
-
-**作法一括取得と repository 全体取得は別の操作である。** startup rule collector は、project の Bootstrap が指定する必読作法・依存入口・現在の Work Item 等をまとめて取得する任意の取得実装であり、JSON 等の結果を返してよい。repository snapshot は全 tracked files を対象とする exact revision の archive である。collector の出力を snapshot とみなさない。
-
-1. 開始・再開時は対象 project の正本 Bootstrap を exact ref で確認する。全体取得の入口が未解決の場合は、この入口のみ先に取得してよい。Bootstrap に startup rule collector の記載（スクリプトへのリンク・コマンド等）があれば、個別の作法取得や全体 archive 生成を反復する前に、その実装と呼出契約を解決する。
-2. collector の repository / exact revision / path（または登録済み tool identity）、実行方法、必要な runtime・認可、入出力を確認する。repository script を登録済み MCP action と仮定しない。スクリプトなら正本を取得し内容を確認して、許可済み実行環境で起動する。CLI 認証がないことと、スクリプトが存在しないことを区別する。
-3. CLI が利用不能で collector が読み取り callback を公開している場合、その export を使い、利用中の GitHub connector 等の認可済み read operations に接続する。例えば `loadBootstrap({resolve, file, issue, comments})` 型の export が明示されていれば、branch/ref → exact SHA、exact-ref file → 本文/blob SHA、Issue → 本文・状態・コメント件数、comments → 全ページの取得、をそれぞれ binding する。登録されていない同名の tool を探し続けない。コネクタ名は現環境の実際の capability から解決する。認証や権限の迂回はしない。
-4. collector の実行結果は対象 revision・取得本文・取得範囲・未取得・変更検知を確認する。取得完了は読了・適用確定ではない。共通必読 module、個別 Bootstrap、Project Local overlay、必要な dependency closure と照合して読み込む。不足分だけ追加取得する。
-5. collector 未定義または実行不能なら下記の snapshot 取得・exact-ref 部分取得経路へ移る。失敗した同一経路を反復しない。collector の利用は repository 全体取得を必要とする作業の完全性検証を免除しない。
-
 ### Repository snapshot の起動手順（Adapter 読込前）
 
 対象 repository と ref（明示 pin を含む）を確認し、exact commit SHA / Git tree SHA を解決する。次を上から適用し、成功した完全取得経路で止める。
@@ -129,9 +119,8 @@ ZIP の取得成功だけでは完了ではない。repository identity、対象
 
 ```text
 PROJECT_BOOTSTRAP
-  -> declared startup rule collector を解決・実行（定義・実行可能な場合）
   -> SAHOU main exact SHA確認
-  -> collector の取得範囲を確認し、必要な shared exact-SHA snapshot をresolve / integrity確認
+  -> shared exact-SHA snapshotをresolve / integrity確認
   -> routing indexを読む
   -> Project Localをresolve
   -> Common + explicit Project Local overlayでEffective SAHOUを構成
