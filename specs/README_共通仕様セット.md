@@ -243,6 +243,7 @@ Bootstrapは最低限次を明示する。
 - GitHub work時のGitHub運用spec
 - projectで常用するoptional module
 - task条件付きで読むplugin / specialized spec
+- 適用する個別作法（§2.0）の正本入口と、その適用きっかけ。常に適用するものは必読として、操作に応じて適用するものは条件付きとして書く
 - project固有authority / Current State / Work Item
 - Task Staging Adapter / certificationを使用する場合はそのreference
 
@@ -259,9 +260,11 @@ Conditional modules:
   - specs/web/WEB_UPDATE_LOG_PLUGIN_v1.0.md
 - Safe Commit trigger:
   - specs/safe-commit/GITHUB_SAFE_COMMIT_ENGINE_AISPEC_v1.2.md
+- <individual SAHOU trigger: この種類の操作を始める前>:
+  - <individual SAHOU repository>@<ref> <path>/PROJECT_BOOTSTRAP.md
 ```
 
-全文を各projectへ複製せず、必要moduleへの参照を持たせる。
+全文を各projectへ複製せず、必要moduleへの参照を持たせる。条件付きmoduleと個別作法は、参照先だけでなく、読むきっかけを対で書く。Bootstrapを短くまとめる場合も、必読と条件付きの区分、および作業中のtrigger発生時に追加loadする手順（§2の手順8）への到達を落とさない。
 
 ## 7. Version / history運用
 
