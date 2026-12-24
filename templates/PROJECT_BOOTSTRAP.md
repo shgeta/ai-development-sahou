@@ -2,6 +2,11 @@
 
 このprojectでAI開発を開始・再開する時の固定入口。
 
+> **このひな形の使い方（projectのBootstrapへは写さない）**
+>
+> - 節を削らない。使わない節は `N/A` と書く。短くまとめる場合も、`Common SAHOU` の Startup rule と、`SAHOU modules` の Required / Conditional の区分は残す。
+> - `Conditional` は、きっかけ（どの操作を始める前に読むか）と、読むmoduleまたは個別作法の入口を対で書く。参照先だけを並べると、作業中にきっかけが来ても読み込みが起きない（Startup rule 10・11・14）。
+
 ## Common SAHOU
 
 - Repository: `shgeta/ai-development-sahou`
@@ -74,7 +79,7 @@ durable outputを持つscheduled / unattended production taskでは、まずvali
 
 ### Conditional
 
-projectで使うものだけ残す / 追加する。
+projectで使うものだけ残す / 追加する。各項目は「きっかけ: 読むもの」の形で書く。
 
 - AISPEC semantic work:
   - `specs/aispec/AISPEC_AI仕様記述共通仕様_v1.2.md`
@@ -109,6 +114,9 @@ projectで使うものだけ残す / 追加する。
   - parent dependencyとして Chemical Research Plugin もloadする
 - Product adapter:
   - product固有mappingが必要な時だけ対応Adapter
+- Individual SAHOU（project / domain / tool固有の作法集合。routing index §2.0）:
+  - 適用する個別作法ごとに、きっかけと正本入口を1行で書く。常に適用する個別作法は Required へ書く
+  - `<きっかけ: この種類の操作を始める前>`: `<individual SAHOU repository>@<ref>` の `<path>/PROJECT_BOOTSTRAP.md`
 
 ## Project identity
 
